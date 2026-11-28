@@ -2,9 +2,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BehaviorKind, type BehaviorInput, type ChildView } from "~/bindings/backend";
 import { BigButton } from "./BigButton";
+import { EmojiField } from "./EmojiIcon";
 
-const goodEmoji = ["🪥", "🛏️", "🤝", "📚", "🥦", "💖", "😴", "🧸", "🧹", "🎒", "🍽️", "🐶", "🎨", "🏃", "🙏", "⭐"];
-const oopsEmoji = ["👊", "📢", "🙉", "🤥", "📱", "😤", "🚪", "💢", "🙈", "⏰"];
 
 export const blankBehavior: BehaviorInput = { name: "", emoji: "⭐", points: 5n, kind: BehaviorKind.good };
 
@@ -21,7 +20,6 @@ export function BehaviorForm({ initial = blankBehavior, kids, submitLabel, busy,
   const [input, setInput] = useState<BehaviorInput>(initial);
   const set = (patch: Partial<BehaviorInput>) => setInput((i) => ({ ...i, ...patch }));
   const assigned = input.assignedTo ?? [];
-  const palette = input.kind === BehaviorKind.good ? goodEmoji : oopsEmoji;
 
   function toggleChild(id: bigint) {
     const next = assigned.includes(id) ? assigned.filter((x) => x !== id) : [...assigned, id];
@@ -53,21 +51,7 @@ export function BehaviorForm({ initial = blankBehavior, kids, submitLabel, busy,
         {t("behavior.name")}
         <input required maxLength={40} value={input.name} onChange={(e) => set({ name: e.target.value })} />
       </label>
-      <fieldset className="picker">
-        <legend>{t("behavior.emoji")}</legend>
-        {palette.map((emoji) => (
-          <button key={emoji} type="button" aria-pressed={input.emoji === emoji} onClick={() => set({ emoji })}>
-            {emoji}
-          </button>
-        ))}
-        <input
-          className="emoji-input"
-          aria-label={t("behavior.ownEmoji")}
-          maxLength={8}
-          value={input.emoji}
-          onChange={(e) => set({ emoji: e.target.value })}
-        />
-      </fieldset>
+      <EmojiField label={t("behavior.emoji")} help={t("behavior.ownEmoji")} value={input.emoji} onChange={(emoji) => set({ emoji })} />
       <label>
         {t("behavior.points")}
         <input

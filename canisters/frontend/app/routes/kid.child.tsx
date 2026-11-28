@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams } from "react-router";
-import { LogKind, RequestStatus, type ChildBadge, type ChildView } from "~/bindings/backend";
+import { LogKind, RequestStatus, type ChildView } from "~/bindings/backend";
 import { Celebrations, type Celebration } from "~/components/Celebrations";
 import { Avatar, StreakFlame } from "~/components/ChildCard";
 import { KidBar } from "~/components/KidBar";
@@ -91,7 +91,6 @@ export default function KidProfile() {
   const { childId: id } = useParams();
   const { backend, device, data, unlocked, pulse } = useKid();
   const [queue, setQueue] = useState<Celebration[]>([]);
-  const [earned, setEarned] = useState<ChildBadge[]>([]);
   const child = data?.children.find((c) => String(c.id) === id);
   const saving = data?.rewards.find((r) => r.id === child?.savingForRewardId);
   const savingImage = useRewardImage(backend, saving);
@@ -103,10 +102,6 @@ export default function KidProfile() {
     catchUp(backend, child, data)
       .then((events) => live && setQueue((q) => [...q, ...events]))
       .catch((e) => console.error("Checking for news failed", e));
-    backend
-      .listChildBadges(child.id)
-      .then((r) => live && setEarned(unwrap(r)))
-      .catch((e) => console.error("Loading badges failed", e));
     return () => {
       live = false;
     };
@@ -138,36 +133,42 @@ export default function KidProfile() {
 
       <section className="kid-stats">
         <div className="kid-level">
-          <span className="kid-level__badge">{Number(child.level.number)}</span>
+          <span className="kid-stat">
+            <span className="kid-level__badge">{Number(child.level.number)}</span>
+            <small>{child.level.title}</small>
+          </span>
           <Bar part={levelPart} label={t("child.level", { number: Number(child.level.number), title: child.level.title })} testId="level-bar" />
         </div>
         <div className="row kid-row">
-          <GoalRing value={Number(child.todayPoints)} goal={Number(child.dailyGoal)} />
-          <span className="kid-streak">{Number(child.streak) > 0 ? <StreakFlame streak={Number(child.streak)} /> : "🔥0"}</span>
+          <span className="kid-stat">
+            <GoalRing value={Number(child.todayPoints)} goal={Number(child.dailyGoal)} />
+            <small>{t("kidMode.today")} {Number(child.todayPoints)}/{Number(child.dailyGoal)}</small>
+          </span>
+          <span className="kid-stat">
+            <span className="kid-streak">{Number(child.streak) > 0 ? <StreakFlame streak={Number(child.streak)} /> : "🔥0"}</span>
+            <small>{t("kidMode.inARow")}</small>
+          </span>
         </div>
-      </section>
-
-      <section className="trophy-shelf" aria-label={t("kidMode.trophies")}>
-        {data.badges.map((b) => {
-          const has = earned.some((e) => e.badgeId === b.id);
-          return (
-            <span key={b.id} className={has ? "trophy" : "trophy trophy--locked"} title={b.name} aria-label={has ? b.name : t("kidMode.locked")}>
-              {has ? b.emoji : "🔒"}
-            </span>
-          );
-        })}
       </section>
 
       {saving && (
         <motion.button type="button" className="saving" whileTap={{ scale: 0.95 }} onClick={() => navigate(`/kid/${child.id}/shop`)} aria-label={t("kidMode.savingFor", { name: saving.name })}>
           <RewardIcon emoji={saving.emoji} src={savingImage} size="2.5rem" />
-          <Bar part={balance / Number(saving.cost)} label={`${balance} / ${saving.cost}`} testId="saving-bar" />
-          <span>{balance >= Number(saving.cost) ? "✅" : `${balance}/${saving.cost}`}</span>
+          <span className="saving__body">
+            <small>{t("kidMode.savingFor", { name: saving.name })}</small>
+            <Bar part={balance / Number(saving.cost)} label={`${balance} / ${saving.cost}`} testId="saving-bar" />
+          </span>
+          <span>{balance >= Number(saving.cost) ? "✅" : `⭐ ${balance}/${saving.cost}`}</span>
         </motion.button>
       )}
 
-      <motion.button type="button" className="kid-shop-button" data-testid="open-shop" whileTap={{ scale: 0.9 }} onClick={() => navigate(`/kid/${child.id}/shop`)} aria-label={t("kidMode.shop")}>
-        🏪
+      <motion.button type="button" className="kid-shop-button" data-testid="open-shop" whileTap={{ scale: 0.95 }} onClick={() => navigate(`/kid/${child.id}/shop`)}>
+        <span className="kid-shop-button__icon" aria-hidden="true">🎁</span>
+        <span className="kid-shop-button__text">
+          <strong>{t("kidMode.openShop")}</strong>
+          <small>{t("kidMode.openShopHelp")}</small>
+        </span>
+        <span aria-hidden="true">➡️</span>
       </motion.button>
 
       <Celebrations queue={queue} avatar={child.avatar} onNext={next} />

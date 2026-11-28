@@ -3,8 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { ImageChange, RewardInput } from "~/bindings/backend";
 import { toWebp } from "~/lib/image";
 import { BigButton } from "./BigButton";
-
-const rewardEmoji = ["🍦", "🎮", "📺", "🧸", "🎨", "🍕", "🎬", "🛝", "📖", "🎁", "🌙", "🚲", "🍪", "⚽", "🎤", "🏊"];
+import { EmojiField } from "./EmojiIcon";
 
 export const blankReward: RewardInput = { name: "", emoji: "🎁", cost: 20n, image: { __kind__: "keep", keep: null } };
 
@@ -57,15 +56,7 @@ export function RewardForm({ initial = blankReward, currentImage = null, submitL
         {t("reward.name")}
         <input required maxLength={40} value={input.name} onChange={(e) => set({ name: e.target.value })} />
       </label>
-      <fieldset className="picker">
-        <legend>{t("behavior.emoji")}</legend>
-        {rewardEmoji.map((emoji) => (
-          <button key={emoji} type="button" aria-pressed={input.emoji === emoji} onClick={() => set({ emoji })}>
-            {emoji}
-          </button>
-        ))}
-        <input className="emoji-input" aria-label={t("behavior.ownEmoji")} maxLength={8} value={input.emoji} onChange={(e) => set({ emoji: e.target.value })} />
-      </fieldset>
+      <EmojiField label={t("behavior.emoji")} help={t("behavior.ownEmoji")} value={input.emoji} onChange={(emoji) => set({ emoji })} />
       <fieldset className="image-field">
         <legend>{t("reward.image")}</legend>
         {preview && <img src={preview} alt="" className="reward-img" />}

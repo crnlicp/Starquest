@@ -8,3 +8,4 @@ canisters/frontend/app/bindings/
 *.log
 .env
 .env.*
+docs/local-urls.md

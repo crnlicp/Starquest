@@ -65,15 +65,18 @@ function Item({ child, reward, pending, index }: { child: ChildView; reward: Rew
         <span className="shop-item__name">{reward.name}</span>
         <span className="shop-item__cost">⭐ {cost}</span>
         {!enough && (
-          <span className="kid-bar-meter" aria-label={`${balance} / ${cost}`}>
-            <span style={{ width: `${(balance / cost) * 100}%` }} />
-          </span>
+          <>
+            <span className="kid-bar-meter" aria-label={`${balance} / ${cost}`}>
+              <span style={{ width: `${(balance / cost) * 100}%` }} />
+            </span>
+            <span className="shop-item__need">{t("kidMode.needMore", { count: cost - balance })}</span>
+          </>
         )}
       </motion.div>
       <div className="shop-item__actions">
         {pending || busy ? (
-          <span className="shop-pending" data-testid="pending" aria-label={t("kidMode.waiting")}>
-            ⏳
+          <span className="shop-pending" data-testid="pending">
+            ⏳ {t("kidMode.waiting")}
           </span>
         ) : (
           <motion.button
@@ -83,9 +86,8 @@ function Item({ child, reward, pending, index }: { child: ChildView; reward: Rew
             disabled={!enough || busy}
             whileTap={{ scale: 0.85 }}
             onClick={() => void want()}
-            aria-label={t("kidMode.want")}
           >
-            🙋
+            {enough ? `🙋 ${t("kidMode.getIt")}` : `🔒 ⭐ ${cost}`}
           </motion.button>
         )}
         <motion.button
@@ -95,9 +97,8 @@ function Item({ child, reward, pending, index }: { child: ChildView; reward: Rew
           aria-pressed={pinned}
           whileTap={{ scale: 0.85 }}
           onClick={() => void pin()}
-          aria-label={t("kidMode.saveFor")}
         >
-          📌
+          📌 {pinned ? t("kidMode.saving") : t("kidMode.saveFor")}
         </motion.button>
       </div>
     </motion.li>
@@ -116,9 +117,11 @@ export default function KidShop() {
   return (
     <main className="kid-main" style={kidTheme(child.favoriteColor)}>
       <KidBar back={`/kid/${child.id}`} speech={speech} />
-      <h1 className="kid-title" aria-label={t("kidMode.shop")}>
-        🏪 ⭐ {Number(child.balance)}
-      </h1>
+      <h1 className="kid-title">🎁 {t("kidMode.shop")}</h1>
+      <p className="shop-balance">
+        {t("kidMode.youHave")} <strong>⭐ {Number(child.balance)}</strong>
+      </p>
+      <p className="shop-help">{t("kidMode.shopHelp")}</p>
       <ul className="shop">
         {rewards.map((r, i) => (
           <Item
